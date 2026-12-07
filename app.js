@@ -164,29 +164,56 @@ $("enlarge").onchange = () => { files.forEach((f) => delete f.size); preview(); 
 $("prev").onclick = () => { if (current > 0) { current--; selected = new Set([current]); relist(); preview(); } };
 $("next").onclick = () => { if (current < files.length - 1) { current++; selected = new Set([current]); relist(); preview(); } };
 
+async function uniqueName(dir, stem) {
+  for (let n = 0; ; n++) {
+    const name = n ? `${stem}_${n}.tif` : `${stem}.tif`;
+    try { await dir.getFileHandle(name); } catch (e) { if (e.name === "NotFoundError") return name; throw e; }
+  }
+}
+
 $("convert").onclick = async () => {
   if (converting) return;
   if (!files.length) { $("status").textContent = "변환할 파일이 없습니다."; return; }
+  // 1) 저장 위치 묻기 (클릭 직후 호출해야 브라우저가 허용). 미지원 브라우저는 다운로드 폴더로 저장.
+  let dir = null;
+  if (window.showDirectoryPicker) {
+    try { dir = await window.showDirectoryPicker({ id: "pct-save", mode: "readwrite", startIn: "documents" }); }
+    catch (e) { if (e.name === "AbortError") { $("status").textContent = "저장 위치 선택이 취소되었습니다."; return; } throw e; }
+  }
   converting = true; $("convert").disabled = true;
   const bar = $("bar").firstElementChild, used = new Set();
-  for (let i = 0; i < files.length; i++) {
-    const f = files[i];
-    $("status").textContent = `변환 중 (${i + 1}/${files.length}): ${f.name}`;
-    await new Promise((r) => setTimeout(r, 20));          // 화면 갱신
-    const { bits, w, h } = renderBits(f);
-    const tiff = G4.makeTiff(bits, w, h, DPI);
-    let stem = "PCT_" + f.name.replace(/\.[^.]+$/, ""), name = stem, n = 1;
-    while (used.has(name)) name = `${stem}_${n++}`;
-    used.add(name);
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([tiff], { type: "image/tiff" }));
-    a.download = name + ".tif";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    bar.style.width = ((i + 1) / files.length * 100) + "%";
-    await new Promise((r) => setTimeout(r, 250));         // 브라우저 연속 다운로드 간격
+  bar.style.width = "0";
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      $("status").textContent = `변환 중 (${i + 1}/${files.length}): ${f.name}`;
+      await new Promise((r) => setTimeout(r, 20));          // 화면 갱신
+      const { bits, w, h } = renderBits(f);
+      const tiff = G4.makeTiff(bits, w, h, DPI);
+      const stem0 = "PCT_" + f.name.replace(/\.[^.]+$/, "");
+      let stem = stem0, n = 1;
+      while (used.has(stem)) stem = `${stem0}_${n++}`;
+      used.add(stem);
+      if (dir) {
+        const name = await uniqueName(dir, stem);           // 같은 이름이 있으면 덮어쓰지 않고 번호를 붙임
+        const wr = await (await dir.getFileHandle(name, { create: true })).createWritable();
+        await wr.write(tiff); await wr.close();
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([tiff], { type: "image/tiff" }));
+        a.download = stem + ".tif";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        await new Promise((r) => setTimeout(r, 250));       // 연속 다운로드 간격
+      }
+      bar.style.width = ((i + 1) / files.length * 100) + "%";
+    }
+    $("status").textContent = dir
+      ? `완료: ${files.length}개 파일을 "${dir.name}" 폴더에 저장했습니다.`
+      : `완료: ${files.length}개 파일 다운로드 (이 브라우저는 저장 위치 선택을 지원하지 않아 다운로드 폴더에 저장됩니다)`;
+  } catch (e) {
+    $("status").textContent = "저장 중 오류: " + e.message;
   }
-  $("status").textContent = `완료: ${files.length}개 파일 변환·다운로드 (여러 파일 다운로드 허용 여부를 묻는 경우 허용해 주세요)`;
   converting = false; $("convert").disabled = false;
 };
 
