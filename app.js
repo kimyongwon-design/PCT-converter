@@ -40,17 +40,19 @@ async function readDpi(file) {
 }
 
 // ---------- 변환 ----------
+const maxH = () => ($("enlarge").checked ? ENLARGE_H : MAX_H);
+
 function targetSize(f) {
   const rot90 = f.rot % 180 !== 0;
   const iw = rot90 ? f.img.height : f.img.width, ih = rot90 ? f.img.width : f.img.height;
   const [dx, dy] = rot90 ? [f.dpi[1], f.dpi[0]] : f.dpi;
   const pw = iw * DPI / dx, ph = ih * DPI / dy;
   if (f.size) {            // 사용자가 드래그로 지정한 가로(300dpi 기준 px)
-    const w = Math.max(20, Math.min(f.size, MAX_W, MAX_H * iw / ih));
+    const w = Math.max(20, Math.min(f.size, MAX_W, maxH() * iw / ih));
     return { iw, ih, w: Math.round(w), h: Math.max(1, Math.round(w * ih / iw)) };
   }
   const enlarge = $("enlarge").checked;
-  let s = Math.min(MAX_W / pw, (enlarge ? ENLARGE_H : MAX_H) / ph);
+  let s = Math.min(MAX_W / pw, maxH() / ph);
   if (!enlarge) s = Math.min(s, 1);
   return { iw, ih, w: Math.max(1, Math.round(pw * s)), h: Math.max(1, Math.round(ph * s)) };
 }
@@ -158,7 +160,7 @@ function rotate(d) {
   relist(); preview();
 }
 $("rotL").onclick = () => rotate(-90); $("rotR").onclick = () => rotate(90);
-$("enlarge").onchange = preview;
+$("enlarge").onchange = () => { files.forEach((f) => delete f.size); preview(); };   // 체크 변경 시 직접 지정한 크기 초기화
 $("prev").onclick = () => { if (current > 0) { current--; selected = new Set([current]); relist(); preview(); } };
 $("next").onclick = () => { if (current < files.length - 1) { current++; selected = new Set([current]); relist(); preview(); } };
 
@@ -198,7 +200,7 @@ $("handle").addEventListener("pointerdown", (e) => {
   let w = targetSize(f).w;
   const move = (ev) => {
     const { iw, ih } = targetSize(f);
-    w = Math.max(20, Math.min(2 * (ev.clientX - cx) / sc, MAX_W, MAX_H * iw / ih));
+    w = Math.max(20, Math.min(2 * (ev.clientX - cx) / sc, MAX_W, maxH() * iw / ih));
     place(w, w * ih / iw);
     $("info").textContent = `크기 조정 중: ${(w / DPI * 2.54).toFixed(1)}×${(w * ih / iw / DPI * 2.54).toFixed(1)}cm`;
   };
