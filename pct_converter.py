@@ -9,6 +9,7 @@
 로 변환한 뒤 저장 위치를 묻고 저장한다.
 """
 import os
+import sys
 import time
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
@@ -27,6 +28,14 @@ DEFAULT_SRC_DPI = 72   # 원본에 dpi 정보가 없을 때 가정값
 EXTS = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff", ".webp"}
 
 Image.MAX_IMAGE_PIXELS = None
+
+# 마우스 커서 이름은 OS마다 다르다 (openhand/closedhand 는 macOS 전용)
+if sys.platform == "darwin":
+    CUR_OPEN, CUR_CLOSED, CUR_RESIZE = "openhand", "closedhand", "bottom_right_corner"
+elif sys.platform.startswith("win"):
+    CUR_OPEN, CUR_CLOSED, CUR_RESIZE = "hand2", "fleur", "size_nw_se"
+else:
+    CUR_OPEN, CUR_CLOSED, CUR_RESIZE = "hand2", "fleur", "bottom_right_corner"
 
 
 def load_gray(path):
@@ -139,7 +148,7 @@ class Preview(tk.Frame):
 
         frame = tk.Frame(self)
         frame.pack(fill="both", expand=True, pady=(4, 0))
-        self.canvas = tk.Canvas(frame, bg="#888", highlightthickness=0, cursor="openhand")
+        self.canvas = tk.Canvas(frame, bg="#888", highlightthickness=0, cursor=CUR_OPEN)
         self.hs = tk.Scrollbar(frame, orient="horizontal", command=self.canvas.xview)
         self.vs = tk.Scrollbar(frame, orient="vertical", command=self.canvas.yview)
         self.canvas.config(xscrollcommand=self.hs.set, yscrollcommand=self.vs.set)
@@ -148,8 +157,8 @@ class Preview(tk.Frame):
         self.canvas.pack(side="left", fill="both", expand=True)
         self.canvas.bind("<Configure>", lambda e: self.show(self.path))
         self.canvas.tag_bind("handle", "<ButtonPress-1>", self.drag_start)
-        self.canvas.tag_bind("handle", "<Enter>", lambda e: self.canvas.config(cursor="bottom_right_corner"))
-        self.canvas.tag_bind("handle", "<Leave>", lambda e: self.canvas.config(cursor="openhand"))
+        self.canvas.tag_bind("handle", "<Enter>", lambda e: self.canvas.config(cursor=CUR_RESIZE))
+        self.canvas.tag_bind("handle", "<Leave>", lambda e: self.canvas.config(cursor=CUR_OPEN))
         self.canvas.bind("<ButtonPress-1>", self.pan_start, add="+")
         self.canvas.bind("<B1-Motion>", self.drag_move)
         self.canvas.bind("<ButtonRelease-1>", self.drag_end, add="+")
@@ -260,7 +269,7 @@ class Preview(tk.Frame):
     def pan_start(self, event):
         self.canvas.scan_mark(event.x, event.y)
         if not self.canvas.find_withtag("current&&handle"):
-            self.canvas.config(cursor="closedhand")
+            self.canvas.config(cursor=CUR_CLOSED)
 
     def drag_start(self, event):
         self.dragging = bool(self.geom)
@@ -282,7 +291,7 @@ class Preview(tk.Frame):
             self.show(self.path, live=(nw, nh))
 
     def drag_end(self, event):
-        self.canvas.config(cursor="openhand")
+        self.canvas.config(cursor=CUR_OPEN)
         if self.dragging:
             self.dragging = False
             self.show(self.path)
