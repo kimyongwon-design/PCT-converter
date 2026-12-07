@@ -31,6 +31,7 @@
   #status { margin-top: 6px; font-size: 13px; color: #555; min-height: 18px; }
   .ph { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 6px; }
   .ph .nav { grid-column: 2; display: flex; align-items: center; gap: 12px; justify-content: center; }
+  .ph .rot { grid-column: 3; justify-self: end; display: flex; gap: 6px; }
   .ph b { font-size: 14px; }
   .nav { display: flex; gap: 6px; align-items: center; font-size: 13px; color: #555; }
   .nav button { padding: 3px 9px; }
@@ -58,7 +59,6 @@
     </div>
     <div class="row">
       <button id="up">▲ 위로</button><button id="down">▼ 아래로</button>
-      <button id="rotL">⟲ 90°</button><button id="rotR">⟳ 90°</button>
     </div>
     <div class="row">
       <label class="chk"><input type="checkbox" id="enlarge"> 최대 크기로 확대</label>
@@ -70,6 +70,7 @@
   <section class="right">
     <div class="ph"><b>미리보기 (A4 용지 기준)</b>
       <div class="nav"><button id="prev">◀</button><span id="counter"></span><button id="next">▶</button></div>
+      <div class="rot"><button id="rotL">⟲ 90°</button><button id="rotR">⟳ 90°</button></div>
     </div>
     <div id="page"><div id="box" hidden><canvas id="pv"></canvas><div id="handle" title="드래그하여 크기 조정"></div></div></div>
     <div id="info">파일을 선택하면 표시됩니다</div>
