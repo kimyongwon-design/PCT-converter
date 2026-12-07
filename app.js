@@ -113,22 +113,6 @@ function preview() {
   $("info").textContent = `원본 ${iw}×${ih}px (${f.dpi.map((d) => Math.round(d)).join("×")}dpi) → 변환 ${w}×${h}px · ${(w / DPI * 2.54).toFixed(1)}×${(h / DPI * 2.54).toFixed(1)}cm`;
 }
 
-let ovUrl = null;
-function closeOv() { $("ov").hidden = true; if (ovUrl) { URL.revokeObjectURL(ovUrl); ovUrl = null; } }
-$("page").ondblclick = () => {
-  const f = files[current]; if (!f || $("box").hidden) return;
-  const cv = $("pv");
-  cv.toBlob((blob) => {
-    if (!blob) return;
-    ovUrl = URL.createObjectURL(blob);
-    $("ov").querySelector("img").src = ovUrl;
-    $("ov").querySelector(".cap").textContent = `${f.name} (변환 ${cv.width}×${cv.height}px) · 클릭 또는 Esc로 닫기`;
-    $("ov").hidden = false;
-  });
-};
-$("ov").onclick = closeOv;
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("ov").hidden) closeOv(); });
-
 async function addFiles(list) {
   let added = 0;
   for (const file of list) {
