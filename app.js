@@ -1,5 +1,6 @@
 "use strict";
 const DPI = 300, MAX_W = Math.floor(16 / 2.54 * DPI), MAX_H = Math.floor(26 / 2.54 * DPI);
+const ENLARGE_H = Math.floor(25 / 2.54 * DPI);   // '최대 크기로 확대' 시 세로 한도 25cm
 const A4_W = Math.round(210 / 25.4 * DPI), A4_H = Math.round(297 / 25.4 * DPI);
 const DEFAULT_SRC_DPI = 72;
 const $ = (id) => document.getElementById(id);
@@ -48,8 +49,9 @@ function targetSize(f) {
     const w = Math.max(20, Math.min(f.size, MAX_W, MAX_H * iw / ih));
     return { iw, ih, w: Math.round(w), h: Math.max(1, Math.round(w * ih / iw)) };
   }
-  let s = Math.min(MAX_W / pw, MAX_H / ph);
-  if (!$("enlarge").checked) s = Math.min(s, 1);
+  const enlarge = $("enlarge").checked;
+  let s = Math.min(MAX_W / pw, (enlarge ? ENLARGE_H : MAX_H) / ph);
+  if (!enlarge) s = Math.min(s, 1);
   return { iw, ih, w: Math.max(1, Math.round(pw * s)), h: Math.max(1, Math.round(ph * s)) };
 }
 

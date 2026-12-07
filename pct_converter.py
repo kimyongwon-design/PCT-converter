@@ -20,6 +20,7 @@ DPI = 300
 MAX_W_CM, MAX_H_CM = 16.0, 26.0
 MAX_W_PX = int(MAX_W_CM / 2.54 * DPI)   # 1889
 MAX_H_PX = int(MAX_H_CM / 2.54 * DPI)   # 3070
+ENLARGE_H_PX = int(25.0 / 2.54 * DPI)   # '최대 크기로 확대' 시 세로 한도 25cm
 A4_W_PX = round(210 / 25.4 * DPI)   # 2480
 A4_H_PX = round(297 / 25.4 * DPI)   # 3508
 DEFAULT_SRC_DPI = 72   # 원본에 dpi 정보가 없을 때 가정값
@@ -62,7 +63,7 @@ def render(gray, enlarge=False, size=None):
         # 1) 원본 dpi로 실제(물리) 크기를 구해 16x26cm 이내로 확정
         dx, dy = gray.info.get("src_dpi", (DEFAULT_SRC_DPI,) * 2)
         pw, ph = gw * DPI / dx, gh * DPI / dy        # 300dpi 로 환산한 화소 수
-        scale = min(MAX_W_PX / pw, MAX_H_PX / ph)
+        scale = min(MAX_W_PX / pw, (ENLARGE_H_PX if enlarge else MAX_H_PX) / ph)
         if not enlarge:
             scale = min(scale, 1.0)  # 기본은 축소만
         w, h = max(1, round(pw * scale)), max(1, round(ph * scale))
