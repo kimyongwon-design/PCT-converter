@@ -44,6 +44,10 @@ function targetSize(f) {
   const iw = rot90 ? f.img.height : f.img.width, ih = rot90 ? f.img.width : f.img.height;
   const [dx, dy] = rot90 ? [f.dpi[1], f.dpi[0]] : f.dpi;
   const pw = iw * DPI / dx, ph = ih * DPI / dy;
+  if (f.size) {            // 사용자가 드래그로 지정한 가로(300dpi 기준 px)
+    const w = Math.max(20, Math.min(f.size, MAX_W, MAX_H * iw / ih));
+    return { iw, ih, w: Math.round(w), h: Math.max(1, Math.round(w * ih / iw)) };
+  }
   let s = Math.min(MAX_W / pw, MAX_H / ph);
   if (!$("enlarge").checked) s = Math.min(s, 1);
   return { iw, ih, w: Math.max(1, Math.round(pw * s)), h: Math.max(1, Math.round(ph * s)) };
@@ -84,18 +88,23 @@ function relist() {
   });
 }
 
+function place(w, h) {
+  const b = $("box");
+  b.style.width = (w / A4_W * 100) + "%"; b.style.height = (h / A4_H * 100) + "%";
+  b.style.left = ((A4_W - w) / 2 / A4_W * 100) + "%"; b.style.top = ((A4_H - h) / 2 / A4_H * 100) + "%";
+}
+
 function preview() {
-  const cv = $("pv"), f = files[current];
+  const cv = $("pv"), box = $("box"), f = files[current];
   $("counter").textContent = f ? `${current + 1} / ${files.length}` : "";
-  if (!f) { cv.hidden = true; $("info").textContent = "파일을 선택하면 표시됩니다"; return; }
+  if (!f) { box.hidden = true; $("info").textContent = "파일을 선택하면 표시됩니다"; return; }
   const { bits, w, h } = renderBits(f);
   const rgba = new ImageData(w, h);
   for (let i = 0; i < bits.length; i++) { const v = bits[i] ? 0 : 255; rgba.data.set([v, v, v, 255], i * 4); }
   cv.width = w; cv.height = h;
   cv.getContext("2d").putImageData(rgba, 0, 0);
-  cv.style.width = (w / A4_W * 100) + "%"; cv.style.height = (h / A4_H * 100) + "%";
-  cv.style.left = ((A4_W - w) / 2 / A4_W * 100) + "%"; cv.style.top = ((A4_H - h) / 2 / A4_H * 100) + "%";
-  cv.hidden = false;
+  place(w, h);
+  box.hidden = false;
   const iw = f.img.width, ih = f.img.height;
   $("info").textContent = `원본 ${iw}×${ih}px (${f.dpi.map((d) => Math.round(d)).join("×")}dpi) → 변환 ${w}×${h}px · ${(w / DPI * 2.54).toFixed(1)}×${(h / DPI * 2.54).toFixed(1)}cm`;
 }
@@ -143,7 +152,7 @@ function move(d) {
 $("up").onclick = () => move(-1); $("down").onclick = () => move(1);
 function rotate(d) {
   const t = selected.size ? [...selected] : current >= 0 ? [current] : [];
-  t.forEach((i) => files[i].rot = (files[i].rot + d + 360) % 360);
+  t.forEach((i) => { files[i].rot = (files[i].rot + d + 360) % 360; delete files[i].size; });
   relist(); preview();
 }
 $("rotL").onclick = () => rotate(-90); $("rotR").onclick = () => rotate(90);
@@ -176,3 +185,24 @@ $("convert").onclick = async () => {
   $("status").textContent = `완료: ${files.length}개 파일 변환·다운로드 (여러 파일 다운로드 허용 여부를 묻는 경우 허용해 주세요)`;
   converting = false; $("convert").disabled = false;
 };
+
+// ---------- 모서리 핸들 드래그로 크기 조정 (이미지 중심 기준, 비율 유지) ----------
+$("handle").addEventListener("pointerdown", (e) => {
+  const f = files[current]; if (!f) return;
+  e.preventDefault(); e.stopPropagation();
+  const handle = $("handle"), page = $("page"); handle.setPointerCapture(e.pointerId);
+  const r = page.getBoundingClientRect(), sc = r.width / A4_W;       // 화면px / 300dpi px
+  const cx = r.left + r.width / 2;
+  let w = targetSize(f).w;
+  const move = (ev) => {
+    const { iw, ih } = targetSize(f);
+    w = Math.max(20, Math.min(2 * (ev.clientX - cx) / sc, MAX_W, MAX_H * iw / ih));
+    place(w, w * ih / iw);
+    $("info").textContent = `크기 조정 중: ${(w / DPI * 2.54).toFixed(1)}×${(w * ih / iw / DPI * 2.54).toFixed(1)}cm`;
+  };
+  const up = () => {
+    handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up);
+    f.size = Math.round(w); preview();                                // 놓으면 1비트로 다시 렌더
+  };
+  handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", up);
+});

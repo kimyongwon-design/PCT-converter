@@ -34,7 +34,9 @@
   .nav { display: flex; gap: 6px; align-items: center; font-size: 13px; color: #555; }
   .nav button { padding: 3px 9px; }
   #page { position: relative; background: #fff; border: 1px solid #444; box-shadow: 4px 4px 0 #666; width: 100%; max-width: 520px; aspect-ratio: 210 / 297; }
-  #page canvas { position: absolute; border: 1px dashed #2a7de1; image-rendering: pixelated; }
+  #box { position: absolute; border: 1px dashed #2a7de1; }
+  #box canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  #handle { position: absolute; right: -7px; bottom: -7px; width: 13px; height: 13px; background: #2a7de1; border: 1px solid #fff; cursor: nwse-resize; touch-action: none; }
   #info { margin-top: 10px; font-size: 13px; color: #333; }
   label.chk { font-size: 13px; display: flex; align-items: center; gap: 4px; flex: 1; }
   footer { padding: 0 20px 20px; font-size: 12px; color: #888; }
@@ -68,11 +70,11 @@
     <div class="ph"><b>미리보기 (A4 용지 기준)</b>
       <div class="nav"><button id="prev">◀</button><span id="counter"></span><button id="next">▶</button></div>
     </div>
-    <div id="page"><canvas id="pv" hidden></canvas></div>
+    <div id="page"><div id="box" hidden><canvas id="pv"></canvas><div id="handle" title="드래그하여 크기 조정"></div></div></div>
     <div id="info">파일을 선택하면 표시됩니다</div>
   </section>
 </main>
-<footer>원본에 dpi 정보가 없으면 72dpi로 가정합니다. 변환 결과는 "PCT_원본이름.tif" 로 다운로드됩니다.</footer>
+<footer>미리보기 이미지의 오른쪽 아래 파란 모서리를 끌면 크기를 조정할 수 있습니다(16×26cm 이내, 비율 유지). 원본에 dpi 정보가 없으면 72dpi로 가정합니다. 변환 결과는 "PCT_원본이름.tif" 로 다운로드됩니다.</footer>
 <script src="g4.js"></script>
 <script src="app.js"></script>
 </body>
