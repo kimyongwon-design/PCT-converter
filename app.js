@@ -175,6 +175,7 @@ $("rename").onclick = () => {
   renameFile(i);
 };
 $("selAll").onclick = () => { selected = new Set(files.keys()); relist(); };
+$("selNone").onclick = () => { selected = new Set(); relist(); };
 $("delSel").onclick = () => {
   for (let i = files.length - 1; i >= 0; i--) if (selected.has(i)) files.splice(i, 1);
   selected = new Set(); current = files.length ? Math.min(current, files.length - 1) : -1;
