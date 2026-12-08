@@ -154,11 +154,14 @@ document.addEventListener("paste", (e) => {
 
 function renameFile(i) {
   const f = files[i]; if (!f) return;
-  const v = prompt("새 파일 이름을 입력하세요", f.name);
+  const ext = (f.name.match(/\.[^.]+$/) || [""])[0];           // 확장자는 수정 불가
+  const stem = f.name.slice(0, f.name.length - ext.length);
+  let v = prompt(`새 파일 이름을 입력하세요 (확장자 ${ext || "없음"} 는 변경되지 않습니다)`, stem);
   if (v === null) return;
+  if (ext && v.toLowerCase().endsWith(ext.toLowerCase())) v = v.slice(0, v.length - ext.length);
   const name = v.replace(/[\\/:*?"<>|\n\r\t]/g, "_").trim();
   if (!name) { $("status").textContent = "이름이 비어 있어 변경하지 않았습니다"; return; }
-  f.name = name; relist(); preview();
+  f.name = name + ext; relist(); preview();
 }
 $("rename").onclick = () => {
   const i = selected.size === 1 ? [...selected][0] : current;
