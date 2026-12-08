@@ -137,6 +137,19 @@ $("file").onchange = (e) => { addFiles([...e.target.files]); e.target.value = ""
 ["dragenter", "dragover"].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
 document.addEventListener("drop", (e) => addFiles([...e.dataTransfer.files]));
+// 화면 캡처 붙여넣기 (Ctrl/Cmd+V)
+document.addEventListener("paste", (e) => {
+  const imgs = [...(e.clipboardData?.items || [])].filter((it) => it.kind === "file" && it.type.startsWith("image/"));
+  if (!imgs.length) return;
+  e.preventDefault();
+  const stamp = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
+  const list = imgs.map((it, i) => {
+    const b = it.getAsFile(); if (!b) return null;
+    const ext = (b.type.split("/")[1] || "png").replace("jpeg", "jpg");
+    return new File([b], `캡처_${stamp}${imgs.length > 1 ? "_" + (i + 1) : ""}.${ext}`, { type: b.type, lastModified: Date.now() });
+  }).filter(Boolean);
+  addFiles(list);
+});
 
 $("selAll").onclick = () => { selected = new Set(files.keys()); relist(); };
 $("delSel").onclick = () => {
