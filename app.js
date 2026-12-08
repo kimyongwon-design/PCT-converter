@@ -80,7 +80,13 @@ function relist() {
   const ul = $("list"); ul.innerHTML = "";
   files.forEach((f, i) => {
     const li = document.createElement("li");
-    li.textContent = `${i + 1}. ${f.name}${f.rot ? `  (↻${f.rot}°)` : ""}`;
+    const t = document.createElement("span");
+    t.className = "nm"; t.textContent = `${i + 1}. ${f.name}${f.rot ? `  (↻${f.rot}°)` : ""}`;
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = selected.has(i); cb.title = "삭제할 파일 선택";
+    cb.onclick = (e) => { e.stopPropagation(); cb.checked ? selected.add(i) : selected.delete(i); relist(); };
+    cb.ondblclick = (e) => e.stopPropagation();
+    li.append(t, cb);
     if (selected.has(i)) li.className = "sel";
     li.onclick = (e) => {
       if (e.metaKey || e.ctrlKey) selected.has(i) ? selected.delete(i) : selected.add(i);
