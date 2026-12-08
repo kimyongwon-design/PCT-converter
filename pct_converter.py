@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PCT 도면 변환기
+"""PCT 도면 변환 프로그램
 
 이미지를 드래그(또는 선택)로 첨부하면
   - 해상도 300dpi
@@ -300,7 +300,7 @@ class Preview(tk.Frame):
 class App(TkinterDnD.Tk):
     def __init__(self):
         super().__init__()
-        self.title("PCT 도면 변환기")
+        self.title("PCT 도면 변환 프로그램")
         self.geometry("1120x700")
         self.minsize(900, 560)
         self.files = []
