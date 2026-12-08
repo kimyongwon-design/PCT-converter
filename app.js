@@ -88,6 +88,7 @@ function relist() {
       else selected = new Set([i]);
       current = i; relist(); preview();
     };
+    li.ondblclick = () => renameFile(i);
     ul.appendChild(li);
   });
 }
@@ -151,6 +152,19 @@ document.addEventListener("paste", (e) => {
   addFiles(list);
 });
 
+function renameFile(i) {
+  const f = files[i]; if (!f) return;
+  const v = prompt("새 파일 이름을 입력하세요", f.name);
+  if (v === null) return;
+  const name = v.replace(/[\\/:*?"<>|\n\r\t]/g, "_").trim();
+  if (!name) { $("status").textContent = "이름이 비어 있어 변경하지 않았습니다"; return; }
+  f.name = name; relist(); preview();
+}
+$("rename").onclick = () => {
+  const i = selected.size === 1 ? [...selected][0] : current;
+  if (i < 0 || !files[i]) { $("status").textContent = "이름을 바꿀 파일을 선택하세요"; return; }
+  renameFile(i);
+};
 $("selAll").onclick = () => { selected = new Set(files.keys()); relist(); };
 $("delSel").onclick = () => {
   for (let i = files.length - 1; i >= 0; i--) if (selected.has(i)) files.splice(i, 1);
