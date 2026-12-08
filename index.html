@@ -29,12 +29,12 @@
   #bar i { display: block; height: 100%; width: 0; background: #5b8cff; }
   #status { margin-top: 6px; font-size: 13px; color: #9a9a9a; min-height: 18px; }
   #deco { display: block; width: 100%; max-width: 320px; margin: 10px auto 0; }
-  #deco .flow { animation: flow 1s linear infinite; }
+  #deco .chev { animation: blink 1.2s ease-in-out infinite; }
+  #deco .c2 { animation-delay: .2s; } #deco .c3 { animation-delay: .4s; }
   #deco .dot { animation: blink 1.5s ease-in-out infinite; }
   #deco .d2 { animation-delay: .5s; } #deco .d3 { animation-delay: 1s; }
-  @keyframes flow { to { stroke-dashoffset: -16; } }
   @keyframes blink { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { #deco .flow, #deco .dot { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { #deco .chev, #deco .dot { animation: none; } }
   .ph { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); width: 100%; max-width: 520px; gap: 6px; align-items: center; margin-bottom: 6px; }
   .ph .nav { grid-column: 2; display: flex; align-items: center; gap: 12px; justify-content: center; }
   .ph .rot { grid-column: 3; justify-self: end; display: flex; gap: 4px; }
@@ -77,8 +77,9 @@
       <g fill="none" stroke="#ff9f1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="24" y="14" width="46" height="62" rx="3" stroke="#9a9a9a"/>
         <path d="M34 30h26M34 40h26M34 50h16" stroke="#9a9a9a"/>
-        <path class="flow" d="M96 45h128" stroke-dasharray="8 8"/>
-        <path d="M216 37l10 8-10 8"/>
+        <path class="chev c1" d="M122 33l12 12-12 12"/>
+        <path class="chev c2" d="M154 33l12 12-12 12"/>
+        <path class="chev c3" d="M186 33l12 12-12 12"/>
         <rect x="250" y="14" width="46" height="62" rx="3"/>
       </g>
       <g fill="#ff9f1a">
