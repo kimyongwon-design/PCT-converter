@@ -4,10 +4,14 @@
 
 ## 웹 버전
 
-`index.html` + `g4.js` + `app.js` 로 구성된 정적 페이지입니다. 모든 변환이 브라우저 안에서 처리되어 파일이 서버로 업로드되지 않습니다.
+`web/` 폴더의 Vite + React + TypeScript + Tailwind CSS + [shadcn/ui](https://ui.shadcn.com) 프로젝트입니다. 모든 변환이 브라우저 안에서 처리되어 파일이 서버로 업로드되지 않습니다.
 
-- 로컬 실행: `python3 -m http.server` 후 http://localhost:8000 접속
-- Vercel/GitHub Pages 등 정적 호스팅에 저장소 루트를 그대로 배포하면 됩니다(빌드 설정 불필요).
+- 개발 서버: `cd web && npm install && npm run dev`
+- 빌드: `cd web && npm run build` → `web/dist/` 생성 (상대 경로 빌드라 어느 정적 호스팅에든 올릴 수 있음)
+- Vercel 등에 배포할 때는 Root Directory를 `web`, Build Command를 `npm run build`, Output을 `dist`로 지정합니다.
+- shadcn/ui 컴포넌트 추가: `cd web && npx shadcn@latest add <이름>` (설정은 `web/components.json`)
+
+구조: `src/lib/g4.ts`(CCITT G4 인코더·TIFF 작성기), `src/lib/convert.ts`(크기 계산·디더링), `src/components/`(화면 컴포넌트, `ui/`는 shadcn).
 
 변환 사양:
 
