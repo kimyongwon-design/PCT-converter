@@ -64,7 +64,7 @@ export function Deco() {
       </g>
       <g fontSize="9" fontWeight="600" textAnchor="middle" letterSpacing=".5">
         <text x="47" y="94" className="fill-foreground">IMAGE</text>
-        <text x="160" y="94" className="fill-primary">AI</text>
+        <text x="160" y="94" className="fill-primary">CONVERT</text>
         <text x="273" y="94" className="fill-primary">PCT IMAGE</text>
       </g>
     </svg>
