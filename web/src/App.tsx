@@ -221,7 +221,7 @@ export default function App() {
     <div className="min-h-screen">
       <header className="px-5 pt-3.5">
         <h1 className="mb-1 text-xl font-bold">PCT 도면 변환 프로그램</h1>
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-[13px] text-foreground">
           300dpi · 가로 16cm × 세로 26cm 이내 · 1비트(Floyd-Steinberg) · TIFF Group 4 — 모든 변환은 브라우저 안에서 처리되며 파일이 업로드되지 않습니다.
         </p>
       </header>
@@ -268,7 +268,7 @@ export default function App() {
           </div>
 
           <Progress value={progress} className="mt-2.5" />
-          <div className="mt-1.5 min-h-4.5 text-[13px] text-muted-foreground">{status}</div>
+          <div className="mt-1.5 min-h-4.5 text-[13px] text-foreground">{status}</div>
           <Deco />
         </section>
 
@@ -284,7 +284,7 @@ export default function App() {
         />
       </main>
 
-      <footer className="px-5 pb-5 text-xs text-muted-foreground/70">
+      <footer className="px-5 pb-5 text-xs text-foreground">
         미리보기 이미지의 오른쪽 아래 주황 모서리를 끌면 크기를 조정할 수 있습니다(16×26cm 이내, 비율 유지). 원본에 dpi 정보가 없으면 72dpi로 가정합니다. 변환 결과는 "PCT_원본이름.tif" 로 다운로드됩니다.
       </footer>
 
