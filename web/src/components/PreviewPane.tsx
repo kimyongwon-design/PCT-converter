@@ -80,7 +80,7 @@ export function PreviewPane({ item, index, total, enlarge, onPrev, onNext, onRot
   return (
     <section className="min-w-75 flex-1 basis-90">
       <div className="mb-1.5 grid w-full max-w-130 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5">
-        <b className="text-sm">미리보기 (A4 용지 기준)</b>
+        <span className="text-sm font-normal">미리보기 (A4 용지 기준)</span>
         <div className="col-start-2 flex items-center justify-center gap-3 text-[13px] text-foreground">
           <Button variant="outline" size="icon-sm" onClick={onPrev} aria-label="이전">
             <ChevronLeft />
