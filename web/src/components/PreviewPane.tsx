@@ -102,7 +102,7 @@ export function PreviewPane({ item, index, total, enlarge, onPrev, onNext, onRot
 
       <div
         ref={pageRef}
-        className="relative w-full max-w-130 border bg-white shadow-[0_6px_24px_rgba(0,0,0,.6)]"
+        className="relative w-full max-w-130 border bg-white shadow-[0_6px_24px_rgba(0,0,0,.15)]"
         style={{ aspectRatio: '210 / 297' }}
       >
         {item && rendered && (
