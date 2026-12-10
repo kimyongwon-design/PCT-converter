@@ -128,17 +128,39 @@
     }
 }
 
-/* 변환 안내 그림(Deco)의 순차 점멸 애니메이션 */
+/* 변환 안내 그림(Deco): 스캔 → AI 신경망 연산 → PCT 출력 애니메이션 */
+@keyframes pulse-node {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+@keyframes scan-move {
+  0% { transform: translateY(0); opacity: 0; }
+  10%, 90% { opacity: 1; }
+  100% { transform: translateY(58px); opacity: 0; }
+}
+@keyframes signal-move {
+  0% { transform: translateX(0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateX(176px); opacity: 0; }
+}
 @keyframes blink {
   0%, 100% { opacity: 0.15; }
   50% { opacity: 1; }
 }
-.deco .chev { animation: blink 1.2s ease-in-out infinite; }
-.deco .c2 { animation-delay: 0.2s; }
-.deco .c3 { animation-delay: 0.4s; }
+.deco .node { transform-box: fill-box; transform-origin: center; animation: pulse-node 1.8s ease-in-out infinite; }
+.deco .l2 { animation-delay: 0.3s; }
+.deco .l3 { animation-delay: 0.6s; }
+.deco .n2 { animation-delay: 0.15s; }
+.deco .n3 { animation-delay: 0.3s; }
+.deco .l3.n2 { animation-delay: 0.75s; }
+.deco .l3.n3 { animation-delay: 0.9s; }
+.deco .scan { animation: scan-move 1.8s linear infinite; }
+.deco .sig { animation: signal-move 1.8s ease-in-out infinite; }
+.deco .s2 { animation-delay: 0.6s; }
+.deco .s3 { animation-delay: 1.2s; }
 .deco .dot { animation: blink 1.5s ease-in-out infinite; }
 .deco .d2 { animation-delay: 0.5s; }
 .deco .d3 { animation-delay: 1s; }
 @media (prefers-reduced-motion: reduce) {
-  .deco .chev, .deco .dot { animation: none; }
+  .deco .node, .deco .scan, .deco .sig, .deco .dot { animation: none; }
 }
